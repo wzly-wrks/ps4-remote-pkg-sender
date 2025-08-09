@@ -1,5 +1,7 @@
-import { app, Menu, Tray, nativeImage } from 'electron'
+import { app, Menu, Tray, nativeImage } from 'electron'
 import helper from './helper'
+// Note: This creates a circular dependency, but it works in this case
+// because the actual windows object is initialized after this module is imported
 import windows from './index'
 
 let tray
@@ -23,10 +25,22 @@ export default {
       const icon = nativeImage.createFromPath(iconURL)
 
       tray = new Tray(iconURL)
+      
+      // Set tooltip for tray icon
+      tray.setToolTip('PS4 Remote PKG Sender')
+      
+      // Add click handler to toggle main window visibility
+      tray.on('click', () => {
+        if (windows.main.isVisible()) {
+          windows.main.hide()
+        } else {
+          windows.main.show()
+        }
+      })
 
       const contextMenu = Menu.buildFromTemplate([
         { label: 'Open PS4 Remote PKG Installer', click: () =>  windows.main.show() },
-        { label: 'Open Server', click: () => windows.server.show() },
+        { label: 'Open Server', click: () => windows.server.show() },
         { label: 'Separator', type: 'separator'},
 
         // { label: 'Install new PKG' },

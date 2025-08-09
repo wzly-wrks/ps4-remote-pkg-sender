@@ -42,6 +42,12 @@ function createMainWindow() {
   window.on('close', (event) => {
     event.preventDefault()
     window.hide()
+    
+    // Show notification that app is minimized to tray
+    new Notification({
+      title: 'PS4 Remote PKG Sender',
+      body: 'Application is still running in the system tray. Click the tray icon to restore.'
+    }).show()
   })
   window.on('closed', () => { windows.main = null })
   // window.webContents.openDevTools()
